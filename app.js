@@ -436,44 +436,44 @@
     // ===================================
 
     function renderInspirationPage() {
-        if (!state.currentProject || state.currentProject.type !== 'video') {
-            navigateTo('home');
-            return;
-        }
-        
-        const container = document.getElementById('inspiration-content');
-        
-        container.innerHTML = `
-            <div class="card mb-2">
-                <h3>💡 输入你的视频主题</h3>
-                <div class="form-group">
-                    <input type="text" id="theme-input" class="form-input" placeholder="例如：校园流浪猫温情叙事">
-                </div>
-                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                    <button class="btn btn-sm btn-outline" onclick="setTheme('校园')">#校园</button>
-                    <button class="btn btn-sm btn-outline" onclick="setTheme('人物')">#人物</button>
-                    <button class="btn btn-sm btn-outline" onclick="setTheme('事件')">#事件</button>
-                    <button class="btn btn-sm btn-outline" onclick="setTheme('风景')">#风景</button>
-                    <button class="btn btn-sm btn-outline" onclick="setTheme('调查')">#调查</button>
-                </div>
-                <button class="btn btn-primary mt-1" onclick="generateInspiration()">✨ 生成灵感</button>
-            </div>
-            
-            <div id="inspiration-cards" class="grid grid-2">
-                <div class="empty-state">
-                    <div class="icon">🎬</div>
-                    <h3>等待灵感</h3>
-                    <p>输入主题并点击生成灵感</p>
-                </div>
-            </div>
-            
-            <div style="text-align: center; margin-top: 2rem;">
-                <button class="btn btn-outline" onclick="navigateTo('home')">← 返回首页</button>
-                <button class="btn btn-secondary" onclick="saveInspirationToProject()">💾 保存灵感</button>
-                <button class="btn btn-primary" onclick="goToScript()">🎬 进入分镜编辑器 →</button>
-            </div>
-        `;
+    if (!state.currentProject || state.currentProject.type !== 'video') {
+        navigateTo('home');
+        return;
     }
+    
+    const container = document.getElementById('inspiration-content');
+    
+    container.innerHTML = `
+        <div class="card mb-2">
+            <h3>💡 输入你的视频主题</h3>
+            <div class="form-group">
+                <input type="text" id="theme-input" class="form-input" placeholder="例如：校园流浪猫温情叙事">
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <button class="btn btn-sm btn-outline" onclick="setTheme('校园')">#校园</button>
+                <button class="btn btn-sm btn-outline" onclick="setTheme('人物')">#人物</button>
+                <button class="btn btn-sm btn-outline" onclick="setTheme('事件')">#事件</button>
+                <button class="btn btn-sm btn-outline" onclick="setTheme('风景')">#风景</button>
+                <button class="btn btn-sm btn-outline" onclick="setTheme('调查')">#调查</button>
+            </div>
+            <button class="btn btn-primary mt-1" onclick="generateInspiration()">✨ 生成灵感</button>
+        </div>
+        
+        <div id="inspiration-cards" class="grid grid-2">
+            <div class="empty-state">
+                <div class="icon">🎬</div>
+                <h3>等待灵感</h3>
+                <p>输入主题并点击生成灵感</p>
+            </div>
+        </div>
+        
+        <div class="save-bar">
+            <button class="btn btn-outline" onclick="navigateTo('home')">← 返回首页</button>
+            <button class="btn btn-secondary" onclick="saveInspirationToProject()">💾 保存灵感</button>
+            <button class="btn btn-primary" onclick="goToScript()">🎬 进入分镜编辑器</button>
+        </div>
+    `;
+}
 
     function setTheme(theme) {
         document.getElementById('theme-input').value = theme;
@@ -621,34 +621,34 @@
                             </thead>
                             <tbody id="script-tbody">
                                 ${script.map((row, i) => `
-                                    <tr data-index="${i}">
-                                        <td style="text-align: center;">${row.id}</td>
-                                        <td>
-                                            <input type="text" value="${row.visual || ''}" 
-                                                onchange="updateScript(${i}, 'visual', this.value)"
-                                                placeholder="描述画面...">
-                                        </td>
-                                        <td>
-                                            <input type="text" value="${row.audio || ''}"
-                                                onchange="updateScript(${i}, 'audio', this.value)"
-                                                placeholder="旁白/对话...">
-                                        </td>
-                                        <td>
-                                            <input type="text" value="${row.duration || ''}"
-                                                onchange="updateScript(${i}, 'duration', this.value)"
-                                                placeholder="秒">
-                                        </td>
-                                        <td>
-                                            <input type="text" value="${row.note || ''}"
-                                                onchange="updateScript(${i}, 'note', this.value)"
-                                                placeholder="备注...">
-                                        </td>
-                                        <td>
-                                            <button class="btn btn-sm btn-outline" onclick="getTip(${i})" title="AI提示">💡</button>
-                                            ${script.length > 1 ? `<button class="btn btn-sm btn-outline" onclick="deleteScriptRow(${i})">🗑️</button>` : ''}
-                                        </td>
-                                    </tr>
-                                `).join('')}
+                                <tr data-index="${i}">
+                                    <td style="text-align: center;">${row.id}</td>
+                                    <td>
+                                        <input type="text" value="${row.visual || ''}" 
+                                            oninput="updateScript(${i}, 'visual', this.value)"
+                                            placeholder="描述画面...">
+                                    </td>
+                                    <td>
+                                        <input type="text" value="${row.audio || ''}"
+                                            oninput="updateScript(${i}, 'audio', this.value)"
+                                            placeholder="旁白/对话...">
+                                    </td>
+                                    <td>
+                                        <input type="text" value="${row.duration || ''}"
+                                            oninput="updateScript(${i}, 'duration', this.value)"
+                                            placeholder="秒">
+                                    </td>
+                                    <td>
+                                        <input type="text" value="${row.note || ''}"
+                                            oninput="updateScript(${i}, 'note', this.value)"
+                                            placeholder="备注...">
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline" onclick="getTip(${i})" title="AI提示">💡</button>
+                                        ${script.length > 1 ? `<button class="btn btn-sm btn-outline" onclick="deleteScriptRow(${i})">🗑️</button>` : ''}
+                                    </td>
+                                </tr>
+                            `).join('')}
                             </tbody>
                         </table>
                     </div>
@@ -864,14 +864,14 @@
                             <input type="text" id="article-headline" class="form-input" 
                                 value="${article.headline || ''}"
                                 placeholder="请输入新闻标题（建议15-25字）"
-                                onchange="updateArticle('headline', this.value)">
+                                oninput="updateArticle('headline', this.value)">
                         </div>
                         
                         <div class="form-group">
                             <label class="form-label">📝 导语（第一段，概述核心信息）</label>
                             <textarea id="article-lead" class="form-input"
                                 placeholder="请输入导语（建议35字以内，包含最重要信息）"
-                                onchange="updateArticle('lead', this.value)">${article.lead || ''}</textarea>
+                                oninput="updateArticle('lead', this.value)">${article.lead || ''}</textarea>
                         </div>
                         
                         <div class="form-group">
@@ -946,6 +946,9 @@
         } else if (field === 'lead') {
             const preview = document.querySelector('#preview-content p');
             if (preview) preview.textContent = value || '导语预览...';
+        } else if (field === 'body') {
+            const preview = document.querySelector('#preview-content div:nth-child(3)');
+            if (preview) preview.innerHTML = value || '正文内容...';
         }
     }
 
@@ -1290,6 +1293,8 @@
         document.getElementById('stat-closed').textContent = state.interviewStats.closed;
         document.getElementById('stat-followup').textContent = state.interviewStats.followup;
         
+        messages.scrollTop = messages.scrollHeight;
+        
         // 生成回复
         setTimeout(() => {
             let reply;
@@ -1298,7 +1303,7 @@
             // 检查关键信息触发
             for (let i = 0; i < char.keyInfo.length; i++) {
                 if (!state.interviewStats.keyInfo.includes(i)) {
-                    const keywords = char.keyInfo[i].split(/[,，]/)[0];
+                    const keywords = char.keyInfo[i].substring(0, 4);
                     if (text.includes(keywords) || /为什么|怎么|关键|真相|内幕/.test(text)) {
                         state.interviewStats.keyInfo.push(i);
                         reply = char.keyInfo[i];
@@ -1311,15 +1316,15 @@
             if (!reply) {
                 // 根据问题类型选择回复
                 if (/为什么|怎么|原因|认为/.test(text)) {
-                    reply = getRandomItems(char.responses.sensitive, 1)[0];
+                    reply = char.responses.sensitive[Math.floor(Math.random() * char.responses.sensitive.length)];
                 } else if (/感受|觉得|心情/.test(text)) {
-                    reply = getRandomItems(char.responses.emotional, 1)[0];
+                    reply = char.responses.emotional[Math.floor(Math.random() * char.responses.emotional.length)];
                 } else if (/时间|地点|多少|几次/.test(text)) {
-                    reply = getRandomItems(char.responses.fact, 1)[0];
+                    reply = char.responses.fact[Math.floor(Math.random() * char.responses.fact.length)];
                 } else if (/记得|具体|细节/.test(text)) {
-                    reply = getRandomItems(char.responses.detail, 1)[0];
+                    reply = char.responses.detail[Math.floor(Math.random() * char.responses.detail.length)];
                 } else {
-                    reply = getRandomItems(char.responses.default, 1)[0];
+                    reply = char.responses.default[Math.floor(Math.random() * char.responses.default.length)];
                 }
             }
             
@@ -1352,7 +1357,7 @@
             '尝试问"具体是什么时候？"',
             '问"您怎么知道的？"验证信息来源'
         ];
-        document.getElementById('followup-tip').textContent = getRandomItems(tips, 1)[0];
+        document.getElementById('followup-tip').textContent = tips[Math.floor(Math.random() * tips.length)];
     }
 
     function endInterview() {
@@ -1992,28 +1997,33 @@
     }
 
     function generateTitles() {
-        const keyword = document.getElementById('title-keyword').value.trim();
-        if (!keyword) {
-            showToast('请输入关键词！', 'error');
-            return;
-        }
-        
-        const results = document.getElementById('title-results');
-        const titles = DATA.titleTemplates.map(t => 
-            t.template.replace('{主题}', keyword).replace('{人物}', keyword).replace('{动作}', '居然').replace('{观点}', '令人惊讶').replace(/{数字}/g, Math.floor(Math.random() * 10 + 3))
-        );
-        
-        results.innerHTML = `
-            <div class="grid">
-                ${titles.map(title => `
-                    <div class="card mb-1" style="cursor: pointer;" onclick="copyText('${title}')">
-                        <p>${title}</p>
-                        <small style="color: var(--gray);">点击复制</small>
-                    </div>
-                `).join('')}
-            </div>
-        `;
+    const keyword = document.getElementById('title-keyword').value.trim();
+    if (!keyword) {
+        showToast('请输入关键词！', 'error');
+        return;
     }
+    
+    const results = document.getElementById('title-results');
+    const titles = DATA.titleTemplates.map(t => {
+        let template = t;
+        const num = Math.floor(Math.random() * 10 + 3);
+        template = template.replace(/{主题}/g, keyword);
+        template = template.replace(/{数字}/g, num);
+        return template;
+    });
+    
+    results.innerHTML = `
+        <div class="grid">
+            ${titles.map(title => `
+                <div class="card mb-1" style="cursor: pointer;" onclick="copyText('${title}')">
+                    <p>${title}</p>
+                    <small style="color: var(--gray);">点击复制</small>
+                </div>
+            `).join('')}
+        </div>
+    `;
+    showToast('标题生成成功！', 'success');
+}
 
     function generateQuestions() {
         const type = document.getElementById('question-type').value;

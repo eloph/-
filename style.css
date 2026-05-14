@@ -20,6 +20,7 @@
     --border: #e8e4df;
     --shadow: rgba(0, 0, 0, 0.08);
     --shadow-hover: rgba(0, 0, 0, 0.12);
+    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
     --radius: 16px;
     --radius-sm: 8px;
     --radius-lg: 24px;
@@ -204,15 +205,32 @@ body {
     transition: var(--transition);
     text-decoration: none;
     white-space: nowrap;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.5s ease;
+}
+
+.btn:hover::before {
+    left: 100%;
 }
 
 .btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px var(--shadow-hover);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
 }
 
 .btn:active {
-    transform: translateY(0);
+    transform: translateY(-1px);
 }
 
 .btn-primary {
@@ -222,26 +240,28 @@ body {
 }
 
 .btn-primary:hover {
-    background: linear-gradient(135deg, var(--coral-light), var(--coral));
+    background: linear-gradient(135deg, #ff9999, var(--coral));
+    box-shadow: 0 8px 25px rgba(243, 129, 129, 0.5);
 }
 
 .btn-secondary {
-    background: var(--mint);
+    background: linear-gradient(135deg, var(--mint), var(--mint-dark));
     color: white;
     box-shadow: 0 4px 15px rgba(122, 197, 176, 0.3);
 }
 
 .btn-secondary:hover {
-    background: var(--mint-dark);
+    background: linear-gradient(135deg, var(--mint-light), var(--mint));
+    box-shadow: 0 8px 25px rgba(122, 197, 176, 0.4);
 }
 
 .btn-blue {
-    background: var(--blue);
+    background: linear-gradient(135deg, var(--blue), var(--blue-light));
     color: white;
 }
 
 .btn-blue:hover {
-    background: var(--blue-light);
+    background: linear-gradient(135deg, var(--blue-light), var(--blue));
 }
 
 .btn-outline {
@@ -301,13 +321,31 @@ body {
     background: white;
     border-radius: var(--radius);
     padding: 1.5rem;
-    box-shadow: 0 4px 20px var(--shadow);
+    box-shadow: var(--shadow-card);
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--mint), var(--coral), var(--warm-yellow));
+    opacity: 0;
     transition: var(--transition);
 }
 
 .card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 12px 40px var(--shadow-hover);
+    transform: translateY(-5px) scale(1.01);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+}
+
+.card:hover::before {
+    opacity: 1;
 }
 
 .card-header {
