@@ -3,680 +3,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>News Studio - 新闻创作工坊</title>
-    <style>
-        :root {
-            --mint: #7ac5b0;
-            --warm-yellow: #fce38a;
-            --cream: #fdfbf7;
-            --coral: #f38181;
-            --dark: #3e3e3e;
-            --gray: #6e6e6e;
-            --border: #e8e4df;
-            --shadow: rgba(0,0,0,0.08);
-            --radius: 16px;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: var(--cream);
-            color: var(--dark);
-            line-height: 1.6;
-        }
-
-        .nav {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 60px;
-            background: white;
-            box-shadow: 0 2px 20px var(--shadow);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 20px;
-            z-index: 1000;
-        }
-
-        .nav-logo {
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: var(--coral);
-            cursor: pointer;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 15px;
-        }
-
-        .nav-link {
-            padding: 8px 16px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-weight: 500;
-            transition: all 0.3s;
-        }
-
-        .nav-link:hover, .nav-link.active {
-            background: var(--mint);
-            color: white;
-        }
-
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 80px 20px 40px;
-        }
-
-        .page {
-            display: none;
-            animation: fadeIn 0.4s ease;
-        }
-
-        .page.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .hero {
-            text-align: center;
-            padding: 40px 0;
-        }
-
-        .hero h1 {
-            font-size: 2.2rem;
-            margin-bottom: 10px;
-        }
-
-        .hero p {
-            color: var(--gray);
-            margin-bottom: 25px;
-        }
-
-        .btn {
-            padding: 12px 24px;
-            border: none;
-            border-radius: 25px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            margin: 5px;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--coral), #ff7b7b);
-            color: white;
-            box-shadow: 0 4px 15px rgba(243, 129, 129, 0.4);
-        }
-
-        .btn-primary:hover { transform: translateY(-2px); }
-
-        .btn-secondary {
-            background: var(--mint);
-            color: white;
-        }
-
-        .btn-secondary:hover { background: var(--mint); opacity: 0.9; transform: translateY(-2px); }
-
-        .btn-outline {
-            background: transparent;
-            border: 2px solid var(--mint);
-            color: var(--mint);
-        }
-
-        .btn-outline:hover { background: var(--mint); color: white; }
-
-        .projects-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 20px;
-            margin-top: 30px;
-        }
-
-        .project-card {
-            background: white;
-            border-radius: var(--radius);
-            padding: 20px;
-            box-shadow: 0 4px 20px var(--shadow);
-            cursor: pointer;
-            transition: all 0.3s;
-            position: relative;
-        }
-
-        .project-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 30px var(--shadow);
-        }
-
-        .project-card h3 {
-            margin-bottom: 10px;
-        }
-
-        .project-type {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 15px;
-            font-size: 0.85rem;
-            font-weight: 500;
-        }
-
-        .type-video { background: var(--warm-yellow); color: #8b6914; }
-        .type-text { background: var(--mint); color: white; }
-
-        .project-date {
-            color: var(--gray);
-            font-size: 0.85rem;
-            margin-top: 10px;
-        }
-
-        .delete-btn {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            width: 30px;
-            height: 30px;
-            border: none;
-            border-radius: 50%;
-            background: #fee;
-            color: var(--coral);
-            cursor: pointer;
-            font-size: 1.2rem;
-            opacity: 0;
-            transition: all 0.3s;
-        }
-
-        .project-card:hover .delete-btn { opacity: 1; }
-        .delete-btn:hover { background: var(--coral); color: white; }
-
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0,0,0,0.5);
-            z-index: 2000;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .modal-overlay.active { display: flex; }
-
-        .modal {
-            background: white;
-            border-radius: var(--radius);
-            padding: 30px;
-            max-width: 450px;
-            width: 90%;
-            animation: fadeIn 0.3s ease;
-        }
-
-        .modal h2 { text-align: center; margin-bottom: 20px; }
-
-        .type-select {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .type-option {
-            padding: 20px;
-            border: 2px solid var(--border);
-            border-radius: var(--radius);
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .type-option:hover, .type-option.selected {
-            border-color: var(--mint);
-            background: var(--warm-yellow);
-        }
-
-        .type-option-icon { font-size: 2rem; margin-bottom: 8px; }
-
-        .input-field {
-            width: 100%;
-            padding: 12px 15px;
-            border: 2px solid var(--border);
-            border-radius: 10px;
-            font-size: 1rem;
-            margin-bottom: 15px;
-            transition: all 0.3s;
-        }
-
-        .input-field:focus {
-            outline: none;
-            border-color: var(--mint);
-        }
-
-        .inspiration-cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 20px;
-            margin: 30px 0;
-        }
-
-        .inspiration-card {
-            background: white;
-            border-radius: var(--radius);
-            padding: 20px;
-            box-shadow: 0 4px 20px var(--shadow);
-        }
-
-        .inspiration-card h4 {
-            color: var(--coral);
-            margin-bottom: 10px;
-        }
-
-        .refresh-btn {
-            float: right;
-            width: 30px;
-            height: 30px;
-            border: none;
-            border-radius: 50%;
-            background: var(--cream);
-            cursor: pointer;
-            font-size: 1rem;
-        }
-
-        .refresh-btn:hover { background: var(--mint); color: white; }
-
-        .editor-layout {
-            display: grid;
-            grid-template-columns: 1fr 300px;
-            gap: 25px;
-        }
-
-        @media (max-width: 900px) {
-            .editor-layout { grid-template-columns: 1fr; }
-        }
-
-        .editor-main {
-            background: white;
-            border-radius: var(--radius);
-            padding: 20px;
-            box-shadow: 0 4px 20px var(--shadow);
-        }
-
-        .sidebar {
-            background: white;
-            border-radius: var(--radius);
-            padding: 20px;
-            box-shadow: 0 4px 20px var(--shadow);
-        }
-
-        .storyboard-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 15px;
-        }
-
-        .storyboard-table th, .storyboard-table td {
-            padding: 10px;
-            border-bottom: 1px solid var(--border);
-            text-align: left;
-        }
-
-        .storyboard-table th {
-            background: var(--warm-yellow);
-        }
-
-        .storyboard-table input {
-            width: 100%;
-            padding: 6px;
-            border: 1px solid var(--border);
-            border-radius: 5px;
-        }
-
-        .rich-editor {
-            min-height: 250px;
-            padding: 15px;
-            border: 2px solid var(--border);
-            border-radius: 10px;
-            outline: none;
-        }
-
-        .toolbar {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 10px;
-        }
-
-        .toolbar-btn {
-            padding: 6px 12px;
-            background: var(--cream);
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        .toolbar-btn:hover { background: var(--mint); color: white; }
-
-        .diagnosis-panel {
-            background: white;
-            border-radius: var(--radius);
-            padding: 20px;
-            box-shadow: 0 4px 20px var(--shadow);
-            margin-top: 20px;
-        }
-
-        .tag {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 12px;
-            margin: 3px;
-            font-size: 0.85rem;
-        }
-
-        .tag-good { background: var(--mint); color: white; }
-        .tag-warning { background: #ffcccc; color: #c0392b; }
-
-        .interview-container {
-            background: white;
-            border-radius: var(--radius);
-            box-shadow: 0 4px 20px var(--shadow);
-            overflow: hidden;
-        }
-
-        .interview-header {
-            padding: 15px 20px;
-            background: linear-gradient(135deg, var(--mint), var(--mint));
-            color: white;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .interview-avatar {
-            width: 45px;
-            height: 45px;
-            background: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-        }
-
-        .chat-messages {
-            height: 350px;
-            overflow-y: auto;
-            padding: 20px;
-            background: var(--cream);
-        }
-
-        .message { margin-bottom: 15px; }
-        .message-interviewer { text-align: right; }
-
-        .message-bubble {
-            display: inline-block;
-            max-width: 80%;
-            padding: 12px 18px;
-            border-radius: 20px;
-        }
-
-        .message-interviewee .message-bubble {
-            background: white;
-            border-bottom-left-radius: 4px;
-            box-shadow: 0 2px 8px var(--shadow);
-        }
-
-        .message-interviewer .message-bubble {
-            background: var(--mint);
-            color: white;
-            border-bottom-right-radius: 4px;
-        }
-
-        .chat-input {
-            display: flex;
-            padding: 15px 20px;
-            border-top: 1px solid var(--border);
-        }
-
-        .chat-input input { flex: 1; padding: 12px; border: 2px solid var(--border); border-radius: 20px; }
-
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .stat {
-            background: var(--cream);
-            padding: 15px;
-            border-radius: 10px;
-            text-align: center;
-        }
-
-        .stat-num {
-            font-size: 1.8rem;
-            font-weight: 700;
-            color: var(--coral);
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 50px;
-            color: var(--gray);
-        }
-
-        .save-bar {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: white;
-            padding: 15px;
-            box-shadow: 0 -4px 20px var(--shadow);
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-        }
-    </style>
+    <meta name="description" content="News Studio 新闻创作工坊 - 为新闻与传播专业学生设计的一站式学习助手">
+    <meta name="keywords" content="新闻创作,传播学,分镜脚本,采访模拟,学习助手">
+    <title>📰 News Studio - 新闻创作工坊</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!-- 导航栏 -->
     <nav class="nav">
-        <div class="nav-logo" onclick="goHome()">🎬 News Studio</div>
-        <div class="nav-links">
-            <div class="nav-link" onclick="goHome()">首页</div>
-            <div class="nav-link" onclick="showInterview()">采访</div>
-            <div class="nav-link" onclick="exportData()">导出</div>
+        <div class="nav-logo" onclick="navigateTo('home')">
+            📰 News Studio
+        </div>
+        <div class="nav-center"></div>
+        <div class="nav-links" id="nav-links">
+            <span class="nav-link" data-page="home" onclick="navigateTo('home')">首页</span>
+            <span class="nav-link" data-page="inspiration" onclick="navigateTo('inspiration')">灵感</span>
+            <span class="nav-link" data-page="script" onclick="navigateTo('script')">分镜</span>
+            <span class="nav-link" data-page="writing" onclick="navigateTo('writing')">写作</span>
+            <span class="nav-link" data-page="interview" onclick="navigateTo('interview')">采访</span>
+            <span class="nav-link" data-page="learn" onclick="navigateTo('learn')">理论</span>
+            <span class="nav-link" data-page="quiz" onclick="navigateTo('quiz')">测验</span>
+            <span class="nav-link" data-page="hotspot" onclick="navigateTo('hotspot')">热点</span>
+            <span class="nav-link" data-page="tools" onclick="navigateTo('tools')">工具</span>
+            <span class="nav-link" data-page="portfolio" onclick="navigateTo('portfolio')">作品</span>
+        </div>
+        <div class="hamburger" onclick="toggleMobileNav()">
+            <span></span>
+            <span></span>
+            <span></span>
         </div>
     </nav>
 
     <div class="container">
         <!-- 首页 -->
         <div id="page-home" class="page active">
-            <div class="hero">
-                <h1>今天想创作点什么？</h1>
-                <p>为新闻与传播专业学生打造的创作助手</p>
-                <button class="btn btn-primary" onclick="showNewProjectModal()">+ 新建项目</button>
-                <button class="btn btn-secondary" onclick="showInterview()">🎙️ 采访模拟器</button>
+            <div id="home-content">
+                <!-- 由 JS 渲染 -->
             </div>
-            
-            <div id="projects-list" class="projects-grid"></div>
         </div>
 
         <!-- 灵感引擎 -->
         <div id="page-inspiration" class="page">
-            <h2 style="margin-bottom: 20px;">💡 灵感与手法引擎</h2>
-            <input type="text" id="theme-input" class="input-field" placeholder="输入视频主题，如：校园流浪猫...">
-            <button class="btn btn-primary" onclick="generateInspiration()">✨ 生成灵感</button>
-            
-            <div id="inspiration-cards" class="inspiration-cards">
-                <div class="empty-state">输入主题并点击生成灵感！</div>
-            </div>
-            
-            <div style="margin-top: 30px; text-align: center;">
-                <button class="btn btn-outline" onclick="goHome()">返回首页</button>
-                <button class="btn btn-secondary" onclick="saveInspiration()">保存灵感</button>
-                <button class="btn btn-primary" onclick="goToScript()">进入分镜编辑器</button>
+            <div id="inspiration-content">
+                <!-- 由 JS 渲染 -->
             </div>
         </div>
 
         <!-- 分镜编辑器 -->
         <div id="page-script" class="page">
-            <h2 style="margin-bottom: 20px;">🎬 分镜脚本编辑器</h2>
-            
-            <div class="editor-layout">
-                <div class="editor-main">
-                    <table class="storyboard-table">
-                        <thead>
-                            <tr>
-                                <th>镜号</th>
-                                <th>画面描述</th>
-                                <th>台词</th>
-                                <th>时长</th>
-                                <th>备注</th>
-                                <th>操作</th>
-                            </tr>
-                        </thead>
-                        <tbody id="storyboard-tbody"></tbody>
-                    </table>
-                    <button class="btn btn-secondary btn-sm" onclick="addStoryboardRow()">+ 添加镜头</button>
-                </div>
-                
-                <div class="sidebar">
-                    <h4 style="margin-bottom: 15px; color: var(--coral);">📚 理论透镜</h4>
-                    <p style="margin-bottom: 10px;">点击分析按钮查看相关传播理论</p>
-                    <button class="btn btn-outline" style="width: 100%;" onclick="analyzeScript()">🔍 分析脚本</button>
-                    <div id="theory-result" style="margin-top: 15px;"></div>
-                    
-                    <hr style="margin: 25px 0; border: none; border-top: 1px solid var(--border);">
-                    
-                    <h4 style="margin-bottom: 15px; color: var(--coral);">⚠️ 伦理提示</h4>
-                    <div style="background: var(--warm-yellow); padding: 15px; border-radius: 10px;">
-                        <ul style="padding-left: 20px;">
-                            <li>请确认被拍摄者知情同意</li>
-                            <li>避免过度剪辑造成误导</li>
-                            <li>尊重受访者隐私</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="save-bar">
-                <button class="btn btn-outline" onclick="goToInspiration()">返回灵感</button>
-                <button class="btn btn-secondary" onclick="saveStoryboard()">💾 保存</button>
-                <button class="btn btn-primary" onclick="goHome()">🏠 首页</button>
+            <div id="script-content">
+                <!-- 由 JS 渲染 -->
             </div>
         </div>
 
         <!-- 图文写作 -->
         <div id="page-writing" class="page">
-            <h2 style="margin-bottom: 20px;">✍️ 图文消息写作工坊</h2>
-            
-            <div class="editor-layout">
-                <div>
-                    <div class="editor-main">
-                        <div class="toolbar">
-                            <button class="toolbar-btn" onclick="formatText('bold')"><b>B</b></button>
-                            <button class="toolbar-btn" onclick="formatText('formatBlock', 'h1')">H1</button>
-                            <button class="toolbar-btn" onclick="formatText('formatBlock', 'h2')">H2</button>
-                            <button class="toolbar-btn" onclick="formatText('insertUnorderedList')">• 列表</button>
-                        </div>
-                        <div id="writing-editor" class="rich-editor" contenteditable="true" placeholder="在这里开始写作..."></div>
-                    </div>
-                    
-                    <div class="diagnosis-panel">
-                        <h4>🔍 消息诊断</h4>
-                        <button class="btn btn-secondary btn-sm" onclick="diagnoseArticle()" style="margin: 10px 0;">开始诊断</button>
-                        <div id="diagnosis-result"></div>
-                    </div>
-                </div>
-                
-                <div class="sidebar">
-                    <h4 style="margin-bottom: 15px; color: var(--coral);">📚 写作建议</h4>
-                    <p style="margin-bottom: 10px;">确保稿件包含5W1H要素</p>
-                    <p>避免使用主观色彩词汇</p>
-                    <p>重要信息放在第一段</p>
-                </div>
-            </div>
-            
-            <div class="save-bar">
-                <button class="btn btn-outline" onclick="goHome()">返回首页</button>
-                <button class="btn btn-secondary" onclick="saveArticle()">💾 保存</button>
+            <div id="writing-content">
+                <!-- 由 JS 渲染 -->
             </div>
         </div>
 
         <!-- 采访模拟器 -->
         <div id="page-interview" class="page">
-            <h2 style="margin-bottom: 20px;">🎙️ 采访模拟器</h2>
-            
-            <div id="character-select-section">
-                <p style="margin-bottom: 15px;">选择采访对象：</p>
-                <select id="character-select" class="input-field">
-                    <option value="whistleblower">🕵️ 知情人士 - 谨慎，知道内幕</option>
-                    <option value="volunteer">🌱 环保志愿者 - 热情开朗</option>
-                    <option value="elder">👴 社区老人 - 爱回忆过去</option>
-                    <option value="entrepreneur">💼 创业者 - 务实坚韧</option>
-                    <option value="teacher">📚 青年教师 - 认真负责</option>
-                </select>
-                <div style="text-align: center; margin-top: 20px;">
-                    <button class="btn btn-primary" onclick="startInterview()">🚀 开始采访</button>
-                    <button class="btn btn-outline" onclick="goHome()">返回首页</button>
-                </div>
+            <div id="interview-content">
+                <!-- 由 JS 渲染 -->
             </div>
-            
-            <div id="interview-chat-section" style="display: none;">
-                <div class="interview-layout" style="display: grid; grid-template-columns: 1fr 280px; gap: 20px;">
-                    <div class="interview-container">
-                        <div class="interview-header" id="interview-header">
-                            <div class="interview-avatar" id="chat-avatar">👤</div>
-                            <div>
-                                <h3 id="chat-name">受访者</h3>
-                                <p id="chat-desc" style="font-size: 0.9rem; opacity: 0.9;"></p>
-                            </div>
-                        </div>
-                        <div id="chat-messages" class="chat-messages"></div>
-                        <div class="chat-input">
-                            <input type="text" id="chat-input" placeholder="输入你的问题..." onkeypress="if(event.key==='Enter') sendMessage()">
-                            <button class="btn btn-primary" onclick="sendMessage()" style="margin-left: 10px;">发送</button>
-                        </div>
-                    </div>
-                    
-                    <div class="sidebar">
-                        <h4 style="margin-bottom: 15px;">📊 提问统计</h4>
-                        <div class="stats">
-                            <div class="stat">
-                                <div class="stat-num" id="stat-open">0</div>
-                                <div style="font-size: 0.85rem;">开放式</div>
-                            </div>
-                            <div class="stat">
-                                <div class="stat-num" id="stat-closed">0</div>
-                                <div style="font-size: 0.85rem;">闭合式</div>
-                            </div>
-                            <div class="stat">
-                                <div class="stat-num" id="stat-key">✗</div>
-                                <div style="font-size: 0.85rem;">关键信息</div>
-                            </div>
-                        </div>
-                        <button class="btn btn-secondary" onclick="endInterview()" id="btn-end" style="width: 100%;">结束采访</button>
-                        <button class="btn btn-outline" onclick="resetInterview()" style="width: 100%; margin-top: 10px;">重新开始</button>
-                        
-                        <div id="assessment" style="display: none; margin-top: 20px; padding: 15px; background: var(--warm-yellow); border-radius: 10px;">
-                            <h4 style="margin-bottom: 10px;">🎓 评估结果</h4>
-                            <div id="assessment-content"></div>
-                        </div>
-                    </div>
-                </div>
+        </div>
+
+        <!-- 理论充电站 -->
+        <div id="page-learn" class="page">
+            <div id="learn-content">
+                <!-- 由 JS 渲染 -->
+            </div>
+        </div>
+
+        <!-- 每日一练 -->
+        <div id="page-quiz" class="page">
+            <div id="quiz-content">
+                <!-- 由 JS 渲染 -->
+            </div>
+        </div>
+
+        <!-- 热点分析台 -->
+        <div id="page-hotspot" class="page">
+            <div id="hotspot-content">
+                <!-- 由 JS 渲染 -->
+            </div>
+        </div>
+
+        <!-- 工具箱 -->
+        <div id="page-tools" class="page">
+            <div id="tools-content">
+                <!-- 由 JS 渲染 -->
+            </div>
+        </div>
+
+        <!-- 我的作品集 -->
+        <div id="page-portfolio" class="page">
+            <div id="portfolio-content">
+                <!-- 由 JS 渲染 -->
             </div>
         </div>
     </div>
@@ -684,548 +109,44 @@
     <!-- 新建项目模态框 -->
     <div id="modal-new-project" class="modal-overlay">
         <div class="modal">
+            <button class="modal-close" onclick="closeModal()">×</button>
             <h2>🎨 创建新项目</h2>
+            
             <div class="type-select">
-                <div class="type-option selected" data-type="video" onclick="selectType('video')">
-                    <div class="type-option-icon">🎬</div>
-                    <h4>短视频</h4>
-                    <p style="font-size: 0.85rem; color: var(--gray);">灵感→分镜</p>
-                </div>
-                <div class="type-option" data-type="text" onclick="selectType('text')">
-                    <div class="type-option-icon">✍️</div>
+                <div class="type-option selected" data-type="text" onclick="selectProjectType('text')">
+                    <div class="icon">✍️</div>
                     <h4>图文消息</h4>
-                    <p style="font-size: 0.85rem; color: var(--gray);">写作→诊断</p>
+                    <p style="font-size: 0.85rem; color: var(--gray);">写作 + 诊断</p>
+                </div>
+                <div class="type-option" data-type="video" onclick="selectProjectType('video')">
+                    <div class="icon">🎬</div>
+                    <h4>短视频</h4>
+                    <p style="font-size: 0.85rem; color: var(--gray);">灵感 + 分镜</p>
                 </div>
             </div>
-            <input type="text" id="project-name-input" class="input-field" placeholder="项目名称">
-            <div style="text-align: center;">
-                <button class="btn btn-primary" onclick="createProject()">创建项目</button>
-                <button class="btn btn-outline" onclick="closeModal()">取消</button>
+            
+            <div class="form-group">
+                <label class="form-label">项目名称</label>
+                <input type="text" 
+                       id="project-title-input" 
+                       class="form-input" 
+                       placeholder="给你的项目起个名字...">
             </div>
+            
+            <button class="btn btn-primary" onclick="doCreateProject()" style="width: 100%;">
+                ✨ 创建项目
+            </button>
         </div>
     </div>
 
+    <!-- 引入脚本 -->
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+
     <script>
-        // ===================================
-        // 全局状态
-        // ===================================
-        let projects = [];
-        let currentProject = null;
-        let selectedType = 'video';
-        let currentInspiration = null;
-        
-        // 采访状态
-        let interviewCharacter = null;
-        let openEndedCount = 0;
-        let closedEndedCount = 0;
-        let keyInfoRevealed = false;
-        let interviewEnded = false;
-
-        // ===================================
-        // 知识库数据
-        // ===================================
-        const narrativeAngles = [
-            "从一只猫的视角看每天来投喂的学生",
-            "通过一个老物件串联起三代人的故事",
-            "以倒计时方式讲述事件发生前24小时",
-            "跟随一位普通学生的一整天",
-            "对比同一地点过去与现在的照片"
-        ];
-
-        const shootingTechniques = [
-            "开场用大特写拍眼睛，然后慢慢拉到全景",
-            "使用手持摄影增加真实感",
-            "利用黄昏的自然光拍摄温暖画面",
-            "通过镜子反射拍摄主体增加层次",
-            "使用延时摄影展现时间流逝"
-        ];
-
-        const structureTemplates = [
-            { name: "经典三段式", shots: ["开场", "发展", "高潮", "结尾"] },
-            { name: "环形结构", shots: ["起点", "发展", "高潮", "回环"] },
-            { name: "访谈驱动", shots: ["人物", "展开", "深入", "高潮"] }
-        ];
-
-        const soundTips = [
-            "只用环境音，不加背景音乐",
-            "用音乐节奏引导剪辑节奏",
-            "关键点突然静音制造张力"
-        ];
-
-        const characters = {
-            whistleblower: { name: "知情人士", avatar: "🕵️", keyInfo: "其实那天还有第三个人在场..." },
-            volunteer: { name: "环保志愿者", avatar: "🌱", keyInfo: "那次救了一只小鸟，让我坚持到现在..." },
-            elder: { name: "社区老人", avatar: "👴", keyInfo: "以前邻里关系特别好，一家做饭全胡同香..." },
-            entrepreneur: { name: "创业者", avatar: "💼", keyInfo: "第一次失败后我学到了最重要的一课..." },
-            teacher: { name: "青年教师", avatar: "📚", keyInfo: "第一次站上讲台，紧张得手都抖了..." }
-        };
-
-        // ===================================
-        // 初始化
-        // ===================================
-        document.addEventListener('DOMContentLoaded', () => {
-            loadProjects();
-            renderProjects();
-        });
-
-        // ===================================
-        // 导航与路由
-        // ===================================
-        function goHome() {
-            showPage('home');
-            renderProjects();
-        }
-
-        function showPage(page) {
-            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-            const pageEl = document.getElementById('page-' + page);
-            if (pageEl) pageEl.classList.add('active');
-        }
-
-        function showInterview() {
-            showPage('interview');
-            resetInterview();
-        }
-
-        // ===================================
-        // 项目管理
-        // ===================================
-        function loadProjects() {
-            try {
-                const saved = localStorage.getItem('ns_projects');
-                if (saved) projects = JSON.parse(saved);
-            } catch (e) {
-                projects = [];
-            }
-        }
-
-        function saveProjects() {
-            localStorage.setItem('ns_projects', JSON.stringify(projects));
-        }
-
-        function renderProjects() {
-            const container = document.getElementById('projects-list');
-            if (!projects || projects.length === 0) {
-                container.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;"><h3>还没有项目</h3><p>点击上方按钮创建你的第一个项目！</p></div>';
-                return;
-            }
-            
-            container.innerHTML = projects.map((p, i) => `
-                <div class="project-card" onclick="openProject('${p.id}')">
-                    <button class="delete-btn" onclick="event.stopPropagation(); deleteProject('${p.id}')">×</button>
-                    <h3>${p.title || '未命名项目'}</h3>
-                    <span class="project-type ${p.type === 'video' ? 'type-video' : 'type-text'}">
-                        ${p.type === 'video' ? '🎬 短视频' : '✍️ 图文'}
-                    </span>
-                    <div class="project-date">${formatDate(p.updatedAt)}</div>
-                </div>
-            `).join('');
-        }
-
-        function showNewProjectModal() {
-            document.getElementById('modal-new-project').classList.add('active');
-            document.getElementById('project-name-input').value = '';
-        }
-
-        function closeModal() {
-            document.getElementById('modal-new-project').classList.remove('active');
-        }
-
-        function selectType(type) {
-            selectedType = type;
-            document.querySelectorAll('.type-option').forEach(el => {
-                el.classList.toggle('selected', el.dataset.type === type);
-            });
-        }
-
-        function createProject() {
-            const title = document.getElementById('project-name-input').value.trim();
-            if (!title) {
-                alert('请输入项目名称！');
-                return;
-            }
-            
-            const project = {
-                id: Date.now().toString(),
-                type: selectedType,
-                title: title,
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-                inspiration: null,
-                storyboard: [{ id: 1, scene: '', dialogue: '', duration: '', notes: '' }],
-                article: ''
-            };
-            
-            projects.unshift(project);
-            saveProjects();
-            closeModal();
-            currentProject = project;
-            
-            if (selectedType === 'video') {
-                showPage('inspiration');
-            } else {
-                showPage('writing');
-            }
-        }
-
-        function openProject(id) {
-            currentProject = projects.find(p => p.id === id);
-            if (!currentProject) return;
-            
-            if (currentProject.type === 'video') {
-                if (currentProject.inspiration) {
-                    currentInspiration = currentProject.inspiration;
-                }
-                showPage('inspiration');
-                if (currentInspiration) displayInspiration();
-            } else {
-                showPage('writing');
-                if (currentProject.article) {
-                    document.getElementById('writing-editor').innerHTML = currentProject.article;
-                }
-            }
-        }
-
-        function deleteProject(id) {
-            if (!confirm('确定要删除这个项目吗？')) return;
-            projects = projects.filter(p => p.id !== id);
-            saveProjects();
-            renderProjects();
-        }
-
-        // ===================================
-        // 灵感引擎
-        // ===================================
-        function generateInspiration() {
-            currentInspiration = {
-                narrative: narrativeAngles[Math.floor(Math.random() * narrativeAngles.length)],
-                techniques: [
-                    shootingTechniques[Math.floor(Math.random() * shootingTechniques.length)],
-                    shootingTechniques[Math.floor(Math.random() * shootingTechniques.length)]
-                ],
-                structure: structureTemplates[Math.floor(Math.random() * structureTemplates.length)],
-                sound: soundTips[Math.floor(Math.random() * soundTips.length)]
-            };
-            displayInspiration();
-        }
-
-        function displayInspiration() {
-            if (!currentInspiration) return;
-            
-            document.getElementById('inspiration-cards').innerHTML = `
-                <div class="inspiration-card">
-                    <button class="refresh-btn" onclick="refreshInspiration('narrative')">🔄</button>
-                    <h4>🎭 叙事角度</h4>
-                    <p>${currentInspiration.narrative}</p>
-                </div>
-                <div class="inspiration-card">
-                    <button class="refresh-btn" onclick="refreshInspiration('techniques')">🔄</button>
-                    <h4>📷 拍摄手法</h4>
-                    <ul style="padding-left: 20px;">
-                        ${currentInspiration.techniques.map(t => `<li>${t}</li>`).join('')}
-                    </ul>
-                </div>
-                <div class="inspiration-card">
-                    <button class="refresh-btn" onclick="refreshInspiration('structure')">🔄</button>
-                    <h4>📝 ${currentInspiration.structure.name}</h4>
-                    <ul style="padding-left: 20px;">
-                        ${currentInspiration.structure.shots.map((s, i) => `<li>镜${i+1}: ${s}</li>`).join('')}
-                    </ul>
-                </div>
-                <div class="inspiration-card">
-                    <button class="refresh-btn" onclick="refreshInspiration('sound')">🔄</button>
-                    <h4>🎵 声音建议</h4>
-                    <p>${currentInspiration.sound}</p>
-                </div>
-            `;
-        }
-
-        function refreshInspiration(type) {
-            if (!currentInspiration) return;
-            switch(type) {
-                case 'narrative':
-                    currentInspiration.narrative = narrativeAngles[Math.floor(Math.random() * narrativeAngles.length)];
-                    break;
-                case 'techniques':
-                    currentInspiration.techniques = [
-                        shootingTechniques[Math.floor(Math.random() * shootingTechniques.length)],
-                        shootingTechniques[Math.floor(Math.random() * shootingTechniques.length)]
-                    ];
-                    break;
-                case 'structure':
-                    currentInspiration.structure = structureTemplates[Math.floor(Math.random() * structureTemplates.length)];
-                    break;
-                case 'sound':
-                    currentInspiration.sound = soundTips[Math.floor(Math.random() * soundTips.length)];
-                    break;
-            }
-            displayInspiration();
-        }
-
-        function saveInspiration() {
-            if (!currentProject || !currentInspiration) {
-                alert('请先生成灵感！');
-                return;
-            }
-            currentProject.inspiration = {...currentInspiration};
-            currentProject.updatedAt = new Date().toISOString();
-            updateProjectInList();
-            saveProjects();
-            alert('灵感已保存！');
-        }
-
-        function goToScript() {
-            if (!currentProject) {
-                alert('请先创建项目！');
-                return;
-            }
-            showPage('script');
-            renderStoryboard();
-        }
-
-        function goToInspiration() {
-            showPage('inspiration');
-        }
-
-        function updateProjectInList() {
-            const idx = projects.findIndex(p => p.id === currentProject.id);
-            if (idx !== -1) projects[idx] = {...currentProject};
-        }
-
-        // ===================================
-        // 分镜编辑器
-        // ===================================
-        function renderStoryboard() {
-            if (!currentProject || !currentProject.storyboard) {
-                currentProject.storyboard = [{ id: 1, scene: '', dialogue: '', duration: '', notes: '' }];
-            }
-            
-            const tbody = document.getElementById('storyboard-tbody');
-            tbody.innerHTML = currentProject.storyboard.map((row, i) => `
-                <tr>
-                    <td>${row.id}</td>
-                    <td><input type="text" value="${row.scene}" onchange="updateStoryboard(${i}, 'scene', this.value)"></td>
-                    <td><input type="text" value="${row.dialogue}" onchange="updateStoryboard(${i}, 'dialogue', this.value)"></td>
-                    <td><input type="text" value="${row.duration}" onchange="updateStoryboard(${i}, 'duration', this.value)"></td>
-                    <td><input type="text" value="${row.notes}" onchange="updateStoryboard(${i}, 'notes', this.value)"></td>
-                    <td>
-                        ${currentProject.storyboard.length > 1 ? 
-                            `<button class="btn btn-secondary btn-sm" onclick="deleteStoryboardRow(${i})">删除</button>` : 
-                            ''}
-                    </td>
-                </tr>
-            `).join('');
-        }
-
-        function addStoryboardRow() {
-            if (!currentProject) return;
-            const newId = currentProject.storyboard.length + 1;
-            currentProject.storyboard.push({ id: newId, scene: '', dialogue: '', duration: '', notes: '' });
-            renderStoryboard();
-            autoSave();
-        }
-
-        function deleteStoryboardRow(i) {
-            if (!currentProject || currentProject.storyboard.length <= 1) return;
-            currentProject.storyboard.splice(i, 1);
-            currentProject.storyboard.forEach((row, idx) => row.id = idx + 1);
-            renderStoryboard();
-            autoSave();
-        }
-
-        function updateStoryboard(i, field, value) {
-            if (!currentProject) return;
-            currentProject.storyboard[i][field] = value;
-            autoSave();
-        }
-
-        function saveStoryboard() {
-            autoSave();
-            alert('分镜已保存！');
-        }
-
-        function autoSave() {
-            if (!currentProject) return;
-            currentProject.updatedAt = new Date().toISOString();
-            updateProjectInList();
-            saveProjects();
-        }
-
-        function analyzeScript() {
-            document.getElementById('theory-result').innerHTML = `
-                <div style="background: var(--warm-yellow); padding: 12px; border-radius: 8px;">
-                    <h5 style="margin-bottom: 5px;">📖 相关理论</h5>
-                    <p style="font-size: 0.9rem;">议程设置理论 - 告诉观众想什么</p>
-                    <p style="font-size: 0.9rem; margin-top: 5px;">符号学 - 用画面传递含义</p>
-                </div>
-            `;
-        }
-
-        // ===================================
-        // 图文写作
-        // ===================================
-        function saveArticle() {
-            if (!currentProject) return;
-            currentProject.article = document.getElementById('writing-editor').innerHTML;
-            currentProject.updatedAt = new Date().toISOString();
-            updateProjectInList();
-            saveProjects();
-            alert('文章已保存！');
-        }
-
-        function formatText(command, value) {
-            document.execCommand(command, false, value);
-            document.getElementById('writing-editor').focus();
-        }
-
-        function diagnoseArticle() {
-            const text = document.getElementById('writing-editor').innerText;
-            const fiveW = {
-                Who: /谁|人物|他|她/.test(text),
-                What: /什么|事件|内容/.test(text),
-                When: /时间|今天|昨天|年|月|日/.test(text),
-                Where: /哪里|地方|在|学校|社区/.test(text),
-                Why: /为什么|原因|因为/.test(text),
-                How: /怎么|如何|通过/.test(text)
-            };
-            
-            let result = '<p><strong>5W1H检测:</strong></p><div>';
-            for (const [k, v] of Object.entries(fiveW)) {
-                result += `<span class="tag ${v ? 'tag-good' : 'tag-warning'}">${k}</span>`;
-            }
-            result += '</div>';
-            
-            const subjective = ['竟然', '不可思议', '太可怕', '太棒', '绝对', '完美'];
-            const found = subjective.filter(w => text.includes(w));
-            if (found.length > 0) {
-                result += `<p style="margin-top: 15px;"><strong>主观词检测:</strong> 发现 ${found.length} 个主观词</p>`;
-                result += '<div>' + found.map(w => `<span class="tag tag-warning">${w}</span>`).join('') + '</div>';
-            } else {
-                result += '<p style="margin-top: 15px;"><strong>主观词检测:</strong> <span class="tag tag-good">未发现主观词，很好！</span></p>';
-            }
-            
-            document.getElementById('diagnosis-result').innerHTML = result;
-        }
-
-        // ===================================
-        // 采访模拟器
-        // ===================================
-        function resetInterview() {
-            document.getElementById('character-select-section').style.display = 'block';
-            document.getElementById('interview-chat-section').style.display = 'none';
-            document.getElementById('assessment').style.display = 'none';
-            document.getElementById('btn-end').style.display = 'inline-block';
-            document.getElementById('chat-messages').innerHTML = '';
-            openEndedCount = 0;
-            closedEndedCount = 0;
-            keyInfoRevealed = false;
-            interviewEnded = false;
-            updateStats();
-        }
-
-        function startInterview() {
-            const charId = document.getElementById('character-select').value;
-            interviewCharacter = characters[charId];
-            
-            document.getElementById('character-select-section').style.display = 'none';
-            document.getElementById('interview-chat-section').style.display = 'block';
-            document.getElementById('chat-avatar').textContent = interviewCharacter.avatar;
-            document.getElementById('chat-name').textContent = interviewCharacter.name;
-            
-            addMessage('interviewee', '你好，请问你想了解什么？');
-        }
-
-        function addMessage(role, text) {
-            const container = document.getElementById('chat-messages');
-            const div = document.createElement('div');
-            div.className = 'message message-' + role;
-            div.innerHTML = '<div class="message-bubble">' + text + '</div>';
-            container.appendChild(div);
-            container.scrollTop = container.scrollHeight;
-        }
-
-        function sendMessage() {
-            const input = document.getElementById('chat-input');
-            const text = input.value.trim();
-            if (!text || interviewEnded) return;
-            
-            addMessage('interviewer', text);
-            input.value = '';
-            
-            const isOpen = /什么|怎么|为什么|如何/.test(text);
-            if (isOpen) openEndedCount++; else closedEndedCount++;
-            updateStats();
-            
-            setTimeout(() => {
-                let reply;
-                if (!keyInfoRevealed && /为什么|真相|关键|发生了什么/.test(text)) {
-                    keyInfoRevealed = true;
-                    reply = interviewCharacter.keyInfo;
-                } else if (/感受|觉得|心情/.test(text)) {
-                    reply = ['这个说起来挺有感触的...', '其实我内心还是很有想法的...', '这件事让我感慨良多'][Math.floor(Math.random() * 3)];
-                } else if (/时间|地点|多少|哪里/.test(text)) {
-                    reply = ['大概是上个月的事了...', '在老地方那边...', '我记得有这么回事'][Math.floor(Math.random() * 3)];
-                } else {
-                    reply = ['嗯，是的...', '这个问题有意思', '你继续说...', '我想想...'][Math.floor(Math.random() * 4)];
-                }
-                addMessage('interviewee', reply);
-            }, 800);
-        }
-
-        function updateStats() {
-            document.getElementById('stat-open').textContent = openEndedCount;
-            document.getElementById('stat-closed').textContent = closedEndedCount;
-            document.getElementById('stat-key').textContent = keyInfoRevealed ? '✓' : '✗';
-        }
-
-        function endInterview() {
-            interviewEnded = true;
-            document.getElementById('btn-end').style.display = 'none';
-            document.getElementById('assessment').style.display = 'block';
-            
-            let assessment = '<p>';
-            if (openEndedCount >= 3 && keyInfoRevealed) {
-                assessment += '🎉 <strong>优秀！</strong>你很善于提问，也获得了关键信息！';
-            } else if (openEndedCount >= 2) {
-                assessment += '👍 <strong>不错！</strong>继续练习，多问开放式问题。';
-            } else {
-                assessment += '💡 <strong>建议：</strong>多使用"为什么"、"怎么"这类开放式问题。';
-            }
-            assessment += '</p>';
-            
-            if (!keyInfoRevealed) {
-                assessment += '<p style="margin-top:10px;font-size:0.9rem;">提示：尝试问一些更深入的问题！</p>';
-            }
-            
-            document.getElementById('assessment-content').innerHTML = assessment;
-        }
-
-        // ===================================
-        // 工具函数
-        // ===================================
-        function formatDate(dateStr) {
-            if (!dateStr) return '';
-            const date = new Date(dateStr);
-            const now = new Date();
-            const diff = now - date;
-            
-            if (diff < 60000) return '刚刚';
-            if (diff < 3600000) return Math.floor(diff / 60000) + '分钟前';
-            if (diff < 86400000) return Math.floor(diff / 3600000) + '小时前';
-            
-            return date.toLocaleDateString('zh-CN');
-        }
-
-        function exportData() {
-            const data = JSON.stringify(projects, null, 2);
-            const blob = new Blob([data], {type: 'application/json'});
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'news-studio-data.json';
-            a.click();
-            URL.revokeObjectURL(url);
-            alert('数据已导出！');
+        // 移动端导航切换
+        function toggleMobileNav() {
+            document.getElementById('nav-links').classList.toggle('active');
         }
     </script>
 </body>
