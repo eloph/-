@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="News Studio - 新闻创作工坊，为新闻与传播专业学生设计的学习助手">
+    <meta name="keywords" content="新闻创作,分镜脚本,图文写作,采访模拟,学习助手">
+    <title>News Studio - 新闻创作工坊</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --mint: #a8e6cf;
+            --warm-yellow: #ffd93d;
+            --cream: #fef9f3;
+            --coral: #ff6b6b;
+            --dark-gray: #2d3436;
+            --light-gray: #636e72;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--cream);
+            color: var(--dark-gray);
+            line-height: 1.6;
+        }
+
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--white);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--coral);
+            cursor: pointer;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+            transition: transform 0.2s ease;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            background: var(--mint);
+            color: var(--dark-gray);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            margin-top: 80px;
+            padding: 2rem;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .page {
+            display: none;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero {
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--dark-gray);
+        }
+
+        .hero-emoji {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--warm-yellow), var(--coral));
+            color: var(--white);
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(255,107,107,0.4);
+        }
+
+        .btn-secondary {
+            background: var(--mint);
+            color: var(--dark-gray);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #8dd6bb;
+            transform: translateY(-2px);
+        }
+
+        .btn-small {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.9rem;
+            border-radius: 20px;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .project-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .project-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .project-type {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 0.75rem;
+            font-weight: 500;
+        }
+
+        .type-video {
+            background: var(--warm-yellow);
+            color: var(--dark-gray);
+        }
+
+        .type-article {
+            background: var(--mint);
+            color: var(--dark-gray);
+        }
+
+        .project-date {
+            color: var(--light-gray);
+            font-size: 0.9rem;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--coral);
+            color: var(--white);
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .project-card:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal h2 {
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            transition: border-color 0.2s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--mint);
+        }
+
+        .inspiration-input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            min-height: 60px;
+        }
+
+        .inspiration-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .inspiration-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .inspiration-card h4 {
+            color: var(--coral);
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        .editor-layout {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .editor-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .storyboard-table {
+            width: 100%;
+            background: var(--white);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .storyboard-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .storyboard-table th,
+        .storyboard-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .storyboard-table th {
+            background: var(--mint);
+            font-weight: 600;
+        }
+
+        .storyboard-table input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        .sidebar {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .sidebar-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .sidebar-section h4 {
+            margin-bottom: 0.75rem;
+            color: var(--coral);
+        }
+
+        .theory-card {
+            background: #fff3cd;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .ethics-box {
+            background: #fff3cd;
+            border-left: 4px solid var(--warm-yellow);
+            padding: 1rem;
+            border-radius: 0 10px 10px 0;
+            font-size: 0.9rem;
+        }
+
+        .rich-editor {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+        }
+
+        .editor-toolbar {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-btn {
+            padding: 0.5rem 1rem;
+            background: var(--mint);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .toolbar-btn:hover {
+            background: #8dd6bb;
+        }
+
+        .editor-content {
+            min-height: 300px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            padding: 1rem;
+            outline: none;
+        }
+
+        .diagnosis-panel {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .diagnosis-item {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+        }
+
+        .diagnosis-item.good {
+            background: #d4edda;
+        }
+
+        .diagnosis-item.warning {
+            background: #fff3cd;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            margin: 0.25rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .tag-good {
+            background: var(--mint);
+        }
+
+        .tag-bad {
+            background: #ffcccc;
+        }
+
+        .chat-container {
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .chat-header {
+            background: var(--mint);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .chat-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--warm-yellow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .chat-messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            animation: messageIn 0.3s ease;
+        }
+
+        @keyframes messageIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.interviewer {
+            text-align: right;
+        }
+
+        .message-bubble {
+            display: inline-block;
+            padding: 0.75rem 1.25rem;
+            border-radius: 20px;
+            max-width: 70%;
+        }
+
+        .message.interviewee .message-bubble {
+            background: var(--mint);
+        }
+
+        .message.interviewer .message-bubble {
+            background: var(--warm-yellow);
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 1rem 1.5rem;
+            gap: 1rem;
+            border-top: 1px solid #eee;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 2px solid #eee;
+            border-radius: 25px;
+            font-size: 1rem;
+        }
+
+        .character-select {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .character-card {
+            background: var(--white);
+            border: 3px solid transparent;
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .character-card:hover,
+        .character-card.selected {
+            border-color: var(--coral);
+            transform: translateY(-3px);
+        }
+
+        .character-emoji {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--light-gray);
+        }
+
+        .empty-state-emoji {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .save-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--white);
+            padding: 1rem 2rem;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .assessment {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .highlight-subjective {
+            background: #ffcccc !important;
+            padding: 0.1rem 0.3rem;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="logo" onclick="goHome()">🎬 News Studio</div>
+        <div class="nav-right">
+            <span id="currentProjectName" style="font-weight: 500;"></span>
+            <button class="nav-btn" onclick="exportData()">📥 导出数据</button>
+            <button class="nav-btn" onclick="showInterview()">🎙️ 采访模拟器</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- 首页 -->
+        <div id="homePage" class="page active">
+            <div class="hero">
+                <div class="hero-emoji">✨</div>
+                <h1>今天想创作点什么？</h1>
+                <button class="btn-primary" onclick="showNewProjectModal()">+ 新建项目</button>
+            </div>
+            <div id="projectsList" class="projects-grid"></div>
+        </div>
+
+        <!-- 灵感与手法引擎 -->
+        <div id="inspirationPage" class="page">
+            <h2 style="margin-bottom: 1rem;">💡 灵感与手法引擎</h2>
+            <input type="text" class="inspiration-input" id="themeInput" placeholder="输入你的视频主题或方向，比如：校园流浪猫温情叙事">
+            <button class="btn-primary" onclick="generateInspiration()">✨ 生成灵感</button>
+            <div id="inspirationCards" class="inspiration-cards"></div>
+            <div style="text-align: center; margin-top: 2rem;">
+                <button class="btn-secondary" onclick="goHome()">← 返回首页</button>
+                <button class="btn-primary" onclick="saveInspirationToProject()" style="margin-left: 1rem;">💾 保存到当前项目</button>
+                <button class="btn-secondary" onclick="goToStoryboard()" style="margin-left: 1rem;">🎬 进入分镜编辑器 →</button>
+            </div>
+        </div>
+
+        <!-- 分镜脚本编辑器 -->
+        <div id="storyboardPage" class="page">
+            <h2 style="margin-bottom: 1.5rem;">🎬 分镜脚本编辑器</h2>
+            <div class="editor-layout">
+                <div>
+                    <div class="storyboard-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>镜号</th>
+                                    <th>画面描述</th>
+                                    <th>台词/旁白</th>
+                                    <th>时长</th>
+                                    <th>备注</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="storyboardBody"></tbody>
+                        </table>
+                    </div>
+                    <button class="btn-secondary" style="margin-top: 1rem;" onclick="addStoryboardRow()">+ 添加镜头</button>
+                </div>
+                <div class="sidebar">
+                    <div class="sidebar-section">
+                        <h4>📚 理论透镜</h4>
+                        <div id="theoryPanel">
+                            <div class="theory-card">
+                                <strong>符号学：隐喻与转喻</strong><br>
+                                用具体事物象征抽象概念，让画面更有深度。
+                            </div>
+                            <div class="theory-card">
+                                <strong>议程设置理论</strong><br>
+                                你告诉观众看什么，观众就会想什么。
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sidebar-section">
+                        <h4>⚠️ 核查与伦理提醒</h4>
+                        <div class="ethics-box">
+                            <p>✅ 请确认所有人物都知情同意拍摄</p>
+                            <p>✅ 如果使用匿名信源，请注明原因</p>
+                            <p>✅ 尊重受访者隐私，模糊处理敏感信息</p>
+                            <p>✅ 确保事实准确，多方核实信息</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="save-bar">
+                <button class="btn-secondary" onclick="goToInspiration()">← 返回灵感页</button>
+                <button class="btn-primary" onclick="saveStoryboard()">💾 保存分镜脚本</button>
+                <button class="btn-secondary" onclick="goHome()">🏠 返回首页</button>
+            </div>
+        </div>
+
+        <!-- 图文消息写作工坊 -->
+        <div id="articlePage" class="page">
+            <h2 style="margin-bottom: 1.5rem;">✍️ 图文消息写作工坊</h2>
+            <div class="editor-layout">
+                <div>
+                    <div class="rich-editor">
+                        <div class="editor-toolbar">
+                            <button class="toolbar-btn" onclick="formatText('h1')">H1</button>
+                            <button class="toolbar-btn" onclick="formatText('h2')">H2</button>
+                            <button class="toolbar-btn" onclick="formatText('bold')">加粗</button>
+                            <button class="toolbar-btn" onclick="formatText('ul')">无序列表</button>
+                        </div>
+                        <div class="editor-content" id="articleEditor" contenteditable="true"></div>
+                    </div>
+                    <div class="diagnosis-panel">
+                        <h3>🔍 消息诊断</h3>
+                        <div id="diagnosisResults"></div>
+                    </div>
+                </div>
+                <div class="sidebar">
+                    <div class="sidebar-section">
+                        <h4>📚 理论透镜</h4>
+                        <div id="articleTheoryPanel">
+                            <div class="theory-card">
+                                <strong>5W1H 原则</strong><br>
+                                确保稿件包含 Who, What, When, Where, Why, How。
+                            </div>
+                            <div class="theory-card">
+                                <strong>倒金字塔结构</strong><br>
+                                最重要的信息放在最前面，按重要性递减排序。
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sidebar-section">
+                        <h4>⚠️ 核查与伦理提醒</h4>
+                        <div class="ethics-box">
+                            <p>✅ 检查事实准确性</p>
+                            <p>✅ 注明消息来源</p>
+                            <p>✅ 避免主观臆断和偏见</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="save-bar">
+                <button class="btn-secondary" onclick="goHome()">← 返回首页</button>
+                <button class="btn-primary" onclick="analyzeArticle()">🔍 诊断文章</button>
+                <button class="btn-primary" onclick="saveArticle()">💾 保存文章</button>
+            </div>
+        </div>
+
+        <!-- 采访模拟器 -->
+        <div id="interviewPage" class="page">
+            <h2 style="margin-bottom: 1.5rem; text-align: center;">🎙️ 采访模拟器</h2>
+            <div id="characterSelectSection">
+                <h3 style="text-align: center; margin-bottom: 1rem;">选择采访对象</h3>
+                <div class="character-select" id="characterSelect"></div>
+                <div style="text-align: center;">
+                    <button class="btn-primary" onclick="startInterview()">开始采访 →</button>
+                </div>
+            </div>
+            <div id="chatSection" class="hidden">
+                <div class="chat-container">
+                    <div class="chat-header">
+                        <div class="chat-avatar" id="chatAvatar">👤</div>
+                        <div>
+                            <div id="chatName" style="font-weight: 600;">受访者</div>
+                            <div id="chatDesc" style="font-size: 0.9rem; color: var(--light-gray);"></div>
+                        </div>
+                    </div>
+                    <div class="chat-messages" id="chatMessages"></div>
+                    <div class="chat-input">
+                        <input type="text" id="chatInput" placeholder="输入你的问题..." onkeypress="if(event.key==='Enter')sendMessage()">
+                        <button class="btn-primary" onclick="sendMessage()">发送</button>
+                    </div>
+                </div>
+                <div id="assessmentSection" class="hidden">
+                    <div class="assessment">
+                        <h3>📊 采访评估</h3>
+                        <div id="assessmentResult"></div>
+                        <button class="btn-secondary" onclick="resetInterview()" style="margin-top: 1rem;">重新开始</button>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button class="btn-secondary" onclick="goHome()">← 返回首页</button>
+                    <button class="btn-secondary" onclick="endInterview()" id="endInterviewBtn">结束采访</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新建项目模态框 -->
+    <div id="newProjectModal" class="modal">
+        <div class="modal-content">
+            <h2>🎨 创建新项目</h2>
+            <input type="text" class="input-field" id="projectNameInput" placeholder="项目名称">
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <button class="btn-primary" style="flex: 1;" onclick="createProject('video')">🎬 短视频</button>
+                <button class="btn-primary" style="flex: 1; background: linear-gradient(135deg, var(--mint), #6dd5ed);" onclick="createProject('article')">✍️ 图文消息</button>
+            </div>
+            <button class="btn-secondary" style="width: 100%; margin-top: 1rem;" onclick="closeNewProjectModal()">取消</button>
+        </div>
+    </div>
+
+    <script>
+        let projects = [];
+        let currentProject = null;
+        let currentCharacter = null;
+        let openEndedCount = 0;
+        let keyInfoRevealed = false;
+
+        const knowledgeBase = {
+            narrativeAngles: [
+                "从一只猫的视角看每天来投喂的学生",
+                "通过一个老物件的故事展现时代变迁",
+                "以倒计时的方式讲述事件的发生",
+                "跟随一位关键人物的24小时",
+                "对比过去与现在的同一地点",
+                "从局外人的视角观察一个群体",
+                "通过采访对象的梦境展开叙述",
+                "用声音作为主要叙事线索",
+                "从一个小细节放大到整个故事",
+                "以问答形式推进故事发展"
+            ],
+            shootingTechniques: [
+                "开场用大特写拍眼睛，然后慢慢拉到全景",
+                "使用手持摄影增加真实感和紧张感",
+                "利用自然光在黄金时段拍摄",
+                "通过镜子或玻璃反射拍摄主体",
+                "使用延时摄影展现时间流逝",
+                "低角度拍摄让人物显得更有力量",
+                "俯拍展现场景全貌和人物关系",
+                "跟随拍摄创造沉浸感",
+                "固定镜头长时间记录，让画面自己说话",
+                "使用框架构图增加层次感",
+                "利用阴影制造神秘感",
+                "对称构图营造稳定感",
+                "慢动作强调关键瞬间",
+                "快切增加节奏感",
+                "混合黑白与彩色区分时空"
+            ],
+            structures: [
+                {
+                    name: "经典三段式",
+                    shots: [
+                        "开场：建立情境，介绍主角",
+                        "发展：遇到挑战或冲突",
+                        "高潮：关键转折点",
+                        "结尾：解决与感悟"
+                    ]
+                },
+                {
+                    name: "环形结构",
+                    shots: [
+                        "起点：一个场景或画面",
+                        "发展：故事向前推进",
+                        "高潮：矛盾爆发点",
+                        "回到：与起点呼应的画面"
+                    ]
+                },
+                {
+                    name: "平行蒙太奇",
+                    shots: [
+                        "线A：第一条故事线",
+                        "线B：第二条故事线",
+                        "交叉：A和B交替出现",
+                        "汇合：两条线交汇"
+                    ]
+                },
+                {
+                    name: "访谈驱动",
+                    shots: [
+                        "访谈：人物讲述",
+                        "画面：配合讲述的空镜或资料",
+                        "访谈：继续深入",
+                        "画面：情感高潮"
+                    ]
+                },
+                {
+                    name: "日记体",
+                    shots: [
+                        "Day 1：初始状态",
+                        "Day 2：变化发生",
+                        "Day 3：关键事件",
+                        "Day N：最终状态"
+                    ]
+                }
+            ],
+            soundTips: [
+                "尝试只用环境音，不加背景音乐",
+                "用音乐的节奏引导剪辑节奏",
+                "在关键点突然静音，制造冲击力",
+                "使用声画对位产生奇妙效果",
+                "让采访对象的声音作为主导",
+                "用声音过渡连接不同场景",
+                "加入一些标志性的声音 motifs"
+            ]
+        };
+
+        const characters = [
+            {
+                id: "whistleblower",
+                name: "不愿透露姓名的知情人士",
+                avatar: "🕵️",
+                desc: "知道一些内幕，需要你问到点子上",
+                keyQuestion: ["为什么", "原因", "真相", "内幕", "到底发生了什么"],
+                keyAnswer: "唉，既然你问到这里，我就告诉你吧……其实这件事没那么简单。当时现场还有第三个人，但是没人注意到。",
+                responses: {
+                    emotion: ["这件事想想就难受……", "我现在心情很复杂", "唉，一言难尽啊"],
+                    fact: ["时间大概是上周三", "在老教学楼那边", "我记得当时有三个人"],
+                    default: ["这个我不太清楚", "你再问问别的吧", "我只能说这么多了"]
+                }
+            },
+            {
+                id: "volunteer",
+                name: "环保志愿者小林",
+                avatar: "🌱",
+                desc: "热情、开朗，致力于环保事业",
+                keyQuestion: ["坚持", "动力", "收获", "让你印象最深"],
+                keyAnswer: "说到印象最深的啊……有一次我们在河边清理垃圾，发现了一只受伤的小鸟。我们救了它，后来它伤好飞走的时候，我突然觉得，这就是我坚持的意义啊！",
+                responses: {
+                    emotion: ["能为地球做一点事，真的很开心！", "虽然累，但看到环境变好就值了", "每次想到这些都很有动力"],
+                    fact: ["我们每周六都会活动", "已经坚持三年了", "现在加入的人越来越多"],
+                    default: ["哈哈，这个问题有意思！", "你想了解哪方面呢？", "欢迎你也来体验一下！"]
+                }
+            },
+            {
+                id: "elder",
+                name: "社区王爷爷",
+                avatar: "👴",
+                desc: "在这里生活了一辈子，见证了许多变化",
+                keyQuestion: ["以前", "变化", "年轻的时候", "回忆"],
+                keyAnswer: "要说以前啊……这条路以前都是土的，一下雨就没法走。那时候我们哪有现在这些高楼啊，都是小平房。但那时候邻里关系特别好，一家做饭全胡同都香！",
+                responses: {
+                    emotion: ["现在日子好了，但有时还挺想以前的", "看着这些变化，心里挺感慨的", "人老了就爱回忆过去"],
+                    fact: ["我今年78了", "在这里住了50多年", "以前这一片都是菜地"],
+                    default: ["慢慢来，不着急", "你想知道什么呀？", "现在的年轻人啊……"]
+                }
+            }
+        ];
+
+        const subjectiveWords = ["竟然", "令人震惊", "不可思议", "太可怕了", "简直", "最", "非常", "特别", "极其", "居然"];
+
+        function init() {
+            loadProjects();
+            renderProjects();
+            renderCharacterSelect();
+        }
+
+        function loadProjects() {
+            const saved = localStorage.getItem('newsStudioProjects');
+            if (saved) {
+                projects = JSON.parse(saved);
+            }
+        }
+
+        function saveProjects() {
+            localStorage.setItem('newsStudioProjects', JSON.stringify(projects));
+        }
+
+        function renderProjects() {
+            const container = document.getElementById('projectsList');
+            if (projects.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="empty-state-emoji">📝</div>
+                        <h3>还没有项目</h3>
+                        <p>点击上方按钮创建你的第一个项目吧！</p>
+                    </div>
+                `;
+                return;
+            }
+            container.innerHTML = projects.map(project => `
+                <div class="project-card" onclick="openProject('${project.id}')">
+                    <button class="delete-btn" onclick="event.stopPropagation(); deleteProject('${project.id}')">×</button>
+                    <h3>${project.name}</h3>
+                    <span class="project-type ${project.type === 'video' ? 'type-video' : 'type-article'}">
+                        ${project.type === 'video' ? '🎬 短视频' : '✍️ 图文消息'}
+                    </span>
+                    <p class="project-date">${new Date(project.updatedAt).toLocaleString('zh-CN')}</p>
+                </div>
+            `).join('');
+        }
+
+        function showNewProjectModal() {
+            document.getElementById('newProjectModal').classList.add('active');
+            document.getElementById('projectNameInput').focus();
+        }
+
+        function closeNewProjectModal() {
+            document.getElementById('newProjectModal').classList.remove('active');
+            document.getElementById('projectNameInput').value = '';
+        }
+
+        function createProject(type) {
+            const name = document.getElementById('projectNameInput').value.trim();
+            if (!name) {
+                alert('请输入项目名称！');
+                return;
+            }
+            const project = {
+                id: Date.now().toString(),
+                name,
+                type,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+                inspiration: null,
+                storyboard: [],
+                article: ''
+            };
+            projects.unshift(project);
+            saveProjects();
+            closeNewProjectModal();
+            openProject(project.id);
+        }
+
+        function openProject(id) {
+            currentProject = projects.find(p => p.id === id);
+            if (!currentProject) return;
+            document.getElementById('currentProjectName').textContent = '📁 ' + currentProject.name;
+            if (currentProject.type === 'video') {
+                showInspirationPage();
+            } else {
+                showArticlePage();
+            }
+        }
+
+        function deleteProject(id) {
+            if (!confirm('确定要删除这个项目吗？')) return;
+            projects = projects.filter(p => p.id !== id);
+            saveProjects();
+            renderProjects();
+        }
+
+        function goHome() {
+            currentProject = null;
+            document.getElementById('currentProjectName').textContent = '';
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('homePage').classList.add('active');
+            renderProjects();
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function showInspirationPage() {
+            showPage('inspirationPage');
+            if (currentProject && currentProject.inspiration) {
+                displayInspiration(currentProject.inspiration);
+            }
+        }
+
+        let currentInspiration = null;
+
+        function generateInspiration() {
+            const angle = knowledgeBase.narrativeAngles[Math.floor(Math.random() * knowledgeBase.narrativeAngles.length)];
+            const technique = knowledgeBase.shootingTechniques[Math.floor(Math.random() * knowledgeBase.shootingTechniques.length)];
+            const structure = knowledgeBase.structures[Math.floor(Math.random() * knowledgeBase.structures.length)];
+            const sound = knowledgeBase.soundTips[Math.floor(Math.random() * knowledgeBase.soundTips.length)];
+            currentInspiration = { angle, technique, structure, sound };
+            displayInspiration(currentInspiration);
+        }
+
+        function displayInspiration(insp) {
+            document.getElementById('inspirationCards').innerHTML = `
+                <div class="inspiration-card">
+                    <h4>🎭 叙事角度</h4>
+                    <p style="margin-bottom: 1rem;">${insp.angle}</p>
+                    <button class="btn-secondary btn-small" onclick="regenerateItem('angle')">🔄 换一个</button>
+                </div>
+                <div class="inspiration-card">
+                    <h4>📷 拍摄手法</h4>
+                    <p style="margin-bottom: 1rem;">${insp.technique}</p>
+                    <button class="btn-secondary btn-small" onclick="regenerateItem('technique')">🔄 换一个</button>
+                </div>
+                <div class="inspiration-card">
+                    <h4>📝 结构模板 - ${insp.structure.name}</h4>
+                    <ul style="margin-bottom: 1rem; padding-left: 1.2rem;">
+                        ${insp.structure.shots.map(s => `<li>${s}</li>`).join('')}
+                    </ul>
+                    <button class="btn-secondary btn-small" onclick="regenerateItem('structure')">🔄 换一个</button>
+                </div>
+                <div class="inspiration-card">
+                    <h4>🎵 声音设计</h4>
+                    <p style="margin-bottom: 1rem;">${insp.sound}</p>
+                    <button class="btn-secondary btn-small" onclick="regenerateItem('sound')">🔄 换一个</button>
+                </div>
+            `;
+        }
+
+        function regenerateItem(type) {
+            if (!currentInspiration) return;
+            switch(type) {
+                case 'angle':
+                    currentInspiration.angle = knowledgeBase.narrativeAngles[Math.floor(Math.random() * knowledgeBase.narrativeAngles.length)];
+                    break;
+                case 'technique':
+                    currentInspiration.technique = knowledgeBase.shootingTechniques[Math.floor(Math.random() * knowledgeBase.shootingTechniques.length)];
+                    break;
+                case 'structure':
+                    currentInspiration.structure = knowledgeBase.structures[Math.floor(Math.random() * knowledgeBase.structures.length)];
+                    break;
+                case 'sound':
+                    currentInspiration.sound = knowledgeBase.soundTips[Math.floor(Math.random() * knowledgeBase.soundTips.length)];
+                    break;
+            }
+            displayInspiration(currentInspiration);
+        }
+
+        function saveInspirationToProject() {
+            if (!currentProject || !currentInspiration) {
+                alert('请先生成灵感！');
+                return;
+            }
+            currentProject.inspiration = currentInspiration;
+            currentProject.updatedAt = new Date().toISOString();
+            saveProjects();
+            alert('灵感已保存！');
+        }
+
+        function goToStoryboard() {
+            showPage('storyboardPage');
+            renderStoryboard();
+        }
+
+        function goToInspiration() {
+            showPage('inspirationPage');
+        }
+
+        function renderStoryboard() {
+            const tbody = document.getElementById('storyboardBody');
+            if (!currentProject.storyboard || currentProject.storyboard.length === 0) {
+                currentProject.storyboard = [
+                    { number: 1, scene: '', dialogue: '', duration: '', notes: '' }
+                ];
+            }
+            tbody.innerHTML = currentProject.storyboard.map((row, i) => `
+                <tr>
+                    <td>${row.number}</td>
+                    <td><input type="text" value="${row.scene}" onchange="updateStoryboard(${i}, 'scene', this.value)"></td>
+                    <td><input type="text" value="${row.dialogue}" onchange="updateStoryboard(${i}, 'dialogue', this.value)"></td>
+                    <td><input type="text" value="${row.duration}" onchange="updateStoryboard(${i}, 'duration', this.value)"></td>
+                    <td><input type="text" value="${row.notes}" onchange="updateStoryboard(${i}, 'notes', this.value)"></td>
+                    <td><button class="btn-secondary btn-small" onclick="removeStoryboardRow(${i})">删除</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function addStoryboardRow() {
+            if (!currentProject) return;
+            currentProject.storyboard.push({
+                number: currentProject.storyboard.length + 1,
+                scene: '',
+                dialogue: '',
+                duration: '',
+                notes: ''
+            });
+            renderStoryboard();
+        }
+
+        function removeStoryboardRow(index) {
+            if (!currentProject || currentProject.storyboard.length <= 1) return;
+            currentProject.storyboard.splice(index, 1);
+            currentProject.storyboard.forEach((row, i) => row.number = i + 1);
+            renderStoryboard();
+        }
+
+        function updateStoryboard(index, field, value) {
+            if (!currentProject) return;
+            currentProject.storyboard[index][field] = value;
+        }
+
+        function saveStoryboard() {
+            if (!currentProject) return;
+            currentProject.updatedAt = new Date().toISOString();
+            saveProjects();
+            alert('分镜已保存！');
+        }
+
+        function showArticlePage() {
+            showPage('articlePage');
+            if (currentProject && currentProject.article) {
+                document.getElementById('articleEditor').innerHTML = currentProject.article;
+            }
+        }
+
+        function formatText(command) {
+            document.execCommand(command, false, null);
+        }
+
+        function saveArticle() {
+            if (!currentProject) return;
+            currentProject.article = document.getElementById('articleEditor').innerHTML;
+            currentProject.updatedAt = new Date().toISOString();
+            saveProjects();
+            alert('文章已保存！');
+        }
+
+        function analyzeArticle() {
+            const content = document.getElementById('articleEditor').innerText;
+            let html = '';
+            const elements = {
+                'Who': ['谁', '人物', '他', '她', '他们'],
+                'What': ['什么', '事件', '发生', '内容'],
+                'When': ['时间', '今天', '昨天', '上周', '月', '年'],
+                'Where': ['地点', '在', '地方', '这里', '那里'],
+                'Why': ['为什么', '原因', '因为', '目的'],
+                'How': ['怎么', '如何', '方式', '通过']
+            };
+            const results = {};
+            for (const [key, keywords] of Object.entries(elements)) {
+                results[key] = keywords.some(k => content.includes(k));
+            }
+            html += '<h4 style="margin-bottom:0.5rem;">✅ 5W1H 检查</h4><div style="margin-bottom:1rem;">';
+            for (const [key, found] of Object.entries(results)) {
+                html += `<span class="tag ${found ? 'tag-good' : 'tag-bad'}">${key}</span>`;
+            }
+            html += '</div>';
+            const paragraphs = content.split('\n').filter(p => p.trim());
+            html += '<div class="diagnosis-item ' + (paragraphs.length > 0 ? 'good' : 'warning') + '">';
+            html += '<strong>📊 倒金字塔检查</strong><br>';
+            html += paragraphs.length > 0 
+                ? `你写了 ${paragraphs.length} 段。试着把最重要的信息放在第一段哦！` 
+                : '还没有内容，开始写吧！';
+            html += '</div>';
+            let highlightedHtml = document.getElementById('articleEditor').innerHTML;
+            subjectiveWords.forEach(word => {
+                const regex = new RegExp(word, 'g');
+                highlightedHtml = highlightedHtml.replace(regex, `<span class="highlight-subjective">${word}</span>`);
+            });
+            document.getElementById('articleEditor').innerHTML = highlightedHtml;
+            const hasSubjective = subjectiveWords.some(w => content.includes(w));
+            html += '<div class="diagnosis-item ' + (hasSubjective ? 'warning' : 'good') + '">';
+            html += '<strong>🎯 主观词检测</strong><br>';
+            html += hasSubjective ? '发现了一些主观词，已标红。注意新闻写作要客观哦！' : '很棒，没有发现明显的主观词！';
+            html += '</div>';
+            document.getElementById('diagnosisResults').innerHTML = html;
+        }
+
+        function renderCharacterSelect() {
+            document.getElementById('characterSelect').innerHTML = characters.map(c => `
+                <div class="character-card" onclick="selectCharacter('${c.id}')" id="char-${c.id}">
+                    <div class="character-emoji">${c.avatar}</div>
+                    <div style="font-weight:600;">${c.name}</div>
+                    <div style="font-size:0.9rem;color:var(--light-gray);">${c.desc}</div>
+                </div>
+            `).join('');
+        }
+
+        function selectCharacter(id) {
+            currentCharacter = characters.find(c => c.id === id);
+            document.querySelectorAll('.character-card').forEach(c => c.classList.remove('selected'));
+            document.getElementById('char-' + id).classList.add('selected');
+        }
+
+        function startInterview() {
+            if (!currentCharacter) {
+                alert('请先选择采访对象！');
+                return;
+            }
+            document.getElementById('characterSelectSection').classList.add('hidden');
+            document.getElementById('chatSection').classList.remove('hidden');
+            document.getElementById('chatAvatar').textContent = currentCharacter.avatar;
+            document.getElementById('chatName').textContent = currentCharacter.name;
+            document.getElementById('chatDesc').textContent = currentCharacter.desc;
+            openEndedCount = 0;
+            keyInfoRevealed = false;
+            addMessage('interviewee', '你好，有什么想了解的吗？');
+        }
+
+        function showInterview() {
+            currentProject = null;
+            showPage('interviewPage');
+            resetInterview();
+        }
+
+        function resetInterview() {
+            document.getElementById('characterSelectSection').classList.remove('hidden');
+            document.getElementById('chatSection').classList.add('hidden');
+            document.getElementById('assessmentSection').classList.add('hidden');
+            document.getElementById('chatMessages').innerHTML = '';
+            document.querySelectorAll('.character-card').forEach(c => c.classList.remove('selected'));
+            currentCharacter = null;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            addMessage('interviewer', message);
+            input.value = '';
+            const openEndedWords = ['为什么', '怎么', '如何', '什么', '怎样'];
+            if (openEndedWords.some(w => message.includes(w))) {
+                openEndedCount++;
+            }
+            setTimeout(() => {
+                let response;
+                if (!keyInfoRevealed && currentCharacter.keyQuestion.some(q => message.includes(q))) {
+                    response = currentCharacter.keyAnswer;
+                    keyInfoRevealed = true;
+                } else {
+                    const emotionWords = ['感觉', '觉得', '开心', '难过', '感受'];
+                    const factWords = ['时间', '地点', '多少', '谁', '哪里'];
+                    if (emotionWords.some(w => message.includes(w))) {
+                        response = currentCharacter.responses.emotion[Math.floor(Math.random() * currentCharacter.responses.emotion.length)];
+                    } else if (factWords.some(w => message.includes(w))) {
+                        response = currentCharacter.responses.fact[Math.floor(Math.random() * currentCharacter.responses.fact.length)];
+                    } else {
+                        response = currentCharacter.responses.default[Math.floor(Math.random() * currentCharacter.responses.default.length)];
+                    }
+                }
+                addMessage('interviewee', response);
+            }, 800);
+        }
+
+        function addMessage(role, text) {
+            const div = document.createElement('div');
+            div.className = 'message ' + role;
+            div.innerHTML = `<div class="message-bubble">${text}</div>`;
+            document.getElementById('chatMessages').appendChild(div);
+            document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+        }
+
+        function endInterview() {
+            document.getElementById('assessmentSection').classList.remove('hidden');
+            let assessment = `<p>你问了 <strong>${openEndedCount}</strong> 个开放式问题。`;
+            if (openEndedCount >= 3) {
+                assessment += ' 太棒了！你很会提问！';
+            } else {
+                assessment += ' 下次可以多问一些开放式问题哦！';
+            }
+            if (keyInfoRevealed) {
+                assessment += '<p>🎉 你问到了关键信息！真棒！</p>';
+            } else {
+                assessment += '<p>💡 试试问更多深入的问题，也许能发现更多信息。</p>';
+            }
+            document.getElementById('assessmentResult').innerHTML = assessment;
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(projects, null, 2);
+            const blob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'news-studio-data.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        init();
+    </script>
+</body>
+</html>
