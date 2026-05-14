@@ -368,10 +368,16 @@
             return;
         }
         
+        const projectType = state.selectedProjectType;
+        if (!projectType || !['video', 'text'].includes(projectType)) {
+            showToast('请选择项目类型！', 'error');
+            return;
+        }
+        
         const projects = loadProjects();
         const project = {
             id: Date.now().toString(),
-            type: state.selectedProjectType,
+            type: projectType,
             title: title,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
@@ -385,6 +391,7 @@
         projects.unshift(project);
         saveProjects(projects);
         state.currentProject = project;
+        state.currentInspiration = null;
         
         closeModal();
         showToast('项目创建成功！', 'success');
@@ -436,10 +443,43 @@
     // ===================================
 
     function renderInspirationPage() {
-    if (!state.currentProject || state.currentProject.type !== 'video') {
-        navigateTo('home');
-        return;
-    }
+        if (!state.currentProject || state.currentProject.type !== 'video') {
+            const projects = loadProjects();
+            const videoProjects = projects.filter(p => p.type === 'video');
+            
+            const container = document.getElementById('inspiration-content');
+            container.innerHTML = `
+                <div class="card mb-2">
+                    <div class="empty-state" style="padding: 3rem 1rem;">
+                        <div class="icon" style="font-size: 4rem;">🎬</div>
+                        <h3 style="margin-top: 1rem;">暂无视频项目</h3>
+                        <p style="color: var(--gray); margin: 1rem 0;">灵感引擎需要视频项目才能使用</p>
+                        
+                        <div style="margin: 2rem 0;">
+                            <h4 style="margin-bottom: 1rem;">📂 已有视频项目</h4>
+                            ${videoProjects.length > 0 ? `
+                                <div class="grid">
+                                    ${videoProjects.slice(0, 3).map(p => `
+                                        <div class="project-card" onclick="openProject('${p.id}')">
+                                            <h3>${p.title || '未命名项目'}</h3>
+                                            <div class="project-date">📅 ${formatDate(p.updatedAt)}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : '<p style="color: var(--gray);">还没有视频项目</p>'}
+                        </div>
+                        
+                        <button class="btn btn-primary" onclick="createNewProject('video')">
+                            ➕ 创建视频项目
+                        </button>
+                        <button class="btn btn-outline" onclick="navigateTo('home')" style="margin-left: 0.5rem;">
+                            🏠 返回首页
+                        </button>
+                    </div>
+                </div>
+            `;
+            return;
+        }
     
     const container = document.getElementById('inspiration-content');
     
@@ -473,7 +513,7 @@
             <button class="btn btn-primary" onclick="goToScript()">🎬 进入分镜编辑器</button>
         </div>
     `;
-}
+    }
 
     function setTheme(theme) {
         document.getElementById('theme-input').value = theme;
@@ -596,7 +636,40 @@
 
     function renderScriptPage() {
         if (!state.currentProject || state.currentProject.type !== 'video') {
-            navigateTo('home');
+            const projects = loadProjects();
+            const videoProjects = projects.filter(p => p.type === 'video');
+            
+            const container = document.getElementById('script-content');
+            container.innerHTML = `
+                <div class="card mb-2">
+                    <div class="empty-state" style="padding: 3rem 1rem;">
+                        <div class="icon" style="font-size: 4rem;">🎬</div>
+                        <h3 style="margin-top: 1rem;">暂无视频项目</h3>
+                        <p style="color: var(--gray); margin: 1rem 0;">分镜编辑器需要视频项目才能使用</p>
+                        
+                        <div style="margin: 2rem 0;">
+                            <h4 style="margin-bottom: 1rem;">📂 已有视频项目</h4>
+                            ${videoProjects.length > 0 ? `
+                                <div class="grid">
+                                    ${videoProjects.slice(0, 3).map(p => `
+                                        <div class="project-card" onclick="openProject('${p.id}')">
+                                            <h3>${p.title || '未命名项目'}</h3>
+                                            <div class="project-date">📅 ${formatDate(p.updatedAt)}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : '<p style="color: var(--gray);">还没有视频项目</p>'}
+                        </div>
+                        
+                        <button class="btn btn-primary" onclick="createNewProject('video')">
+                            ➕ 创建视频项目
+                        </button>
+                        <button class="btn btn-outline" onclick="navigateTo('inspiration')" style="margin-left: 0.5rem;">
+                            💡 灵感引擎
+                        </button>
+                    </div>
+                </div>
+            `;
             return;
         }
         
@@ -846,7 +919,40 @@
 
     function renderWritingPage() {
         if (!state.currentProject || state.currentProject.type !== 'text') {
-            navigateTo('home');
+            const projects = loadProjects();
+            const textProjects = projects.filter(p => p.type === 'text');
+            
+            const container = document.getElementById('writing-content');
+            container.innerHTML = `
+                <div class="card mb-2">
+                    <div class="empty-state" style="padding: 3rem 1rem;">
+                        <div class="icon" style="font-size: 4rem;">✍️</div>
+                        <h3 style="margin-top: 1rem;">暂无图文项目</h3>
+                        <p style="color: var(--gray); margin: 1rem 0;">图文写作需要图文项目才能使用</p>
+                        
+                        <div style="margin: 2rem 0;">
+                            <h4 style="margin-bottom: 1rem;">📂 已有图文项目</h4>
+                            ${textProjects.length > 0 ? `
+                                <div class="grid">
+                                    ${textProjects.slice(0, 3).map(p => `
+                                        <div class="project-card" onclick="openProject('${p.id}')">
+                                            <h3>${p.title || '未命名项目'}</h3>
+                                            <div class="project-date">📅 ${formatDate(p.updatedAt)}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : '<p style="color: var(--gray);">还没有图文项目</p>'}
+                        </div>
+                        
+                        <button class="btn btn-primary" onclick="createNewProject('text')">
+                            ➕ 创建图文项目
+                        </button>
+                        <button class="btn btn-outline" onclick="navigateTo('home')" style="margin-left: 0.5rem;">
+                            🏠 返回首页
+                        </button>
+                    </div>
+                </div>
+            `;
             return;
         }
         
@@ -1997,33 +2103,33 @@
     }
 
     function generateTitles() {
-    const keyword = document.getElementById('title-keyword').value.trim();
-    if (!keyword) {
-        showToast('请输入关键词！', 'error');
-        return;
+        const keyword = document.getElementById('title-keyword').value.trim();
+        if (!keyword) {
+            showToast('请输入关键词！', 'error');
+            return;
+        }
+        
+        const results = document.getElementById('title-results');
+        const titles = DATA.titleTemplates.map(t => {
+            let template = t;
+            const num = Math.floor(Math.random() * 10 + 3);
+            template = template.replace(/{主题}/g, keyword);
+            template = template.replace(/{数字}/g, num);
+            return template;
+        });
+        
+        results.innerHTML = `
+            <div class="grid">
+                ${titles.map(title => `
+                    <div class="card mb-1" style="cursor: pointer;" onclick="copyText('${title}')">
+                        <p>${title}</p>
+                        <small style="color: var(--gray);">点击复制</small>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+        showToast('标题生成成功！', 'success');
     }
-    
-    const results = document.getElementById('title-results');
-    const titles = DATA.titleTemplates.map(t => {
-        let template = t;
-        const num = Math.floor(Math.random() * 10 + 3);
-        template = template.replace(/{主题}/g, keyword);
-        template = template.replace(/{数字}/g, num);
-        return template;
-    });
-    
-    results.innerHTML = `
-        <div class="grid">
-            ${titles.map(title => `
-                <div class="card mb-1" style="cursor: pointer;" onclick="copyText('${title}')">
-                    <p>${title}</p>
-                    <small style="color: var(--gray);">点击复制</small>
-                </div>
-            `).join('')}
-        </div>
-    `;
-    showToast('标题生成成功！', 'success');
-}
 
     function generateQuestions() {
         const type = document.getElementById('question-type').value;
